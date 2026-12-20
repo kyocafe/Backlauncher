@@ -1,0 +1,13 @@
+*.exe
+*.zip
+*.tmp
+*.bak
+test-results/
+bin/
+obj/
+.vs/
+covers/
+data/
+dist/
+*.pdb
+*.log
