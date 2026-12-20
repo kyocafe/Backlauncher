@@ -21,8 +21,8 @@ using System.Windows.Data;
 
 [assembly:System.Reflection.AssemblyTitle("Backlauncher")]
 [assembly:System.Reflection.AssemblyProduct("Backlauncher")]
-[assembly:System.Reflection.AssemblyVersion("1.2.0.0")]
-[assembly:System.Reflection.AssemblyFileVersion("1.2.0.0")]
+[assembly:System.Reflection.AssemblyVersion("1.0.0.0")]
+[assembly:System.Reflection.AssemblyFileVersion("1.0.0.0")]
 namespace BacklauncherApp {
 public class Entry {
  public string Id { get; set; }

@@ -4,7 +4,7 @@ A lightweight, portable media backlog and launcher for Windows 10/11 with .NET F
 
 ## Getting started
 
-Download **Backlauncher-Windows.zip** from the repository’s **Releases** section, extract it into a writable folder and run **Backlauncher.exe**. The library starts empty. Click **New entry** to open the title search. Use the **Title** field and **Media** selector (initially blank), then choose a result. The entry editor opens with the title, media and cover filled in. Review its status and optional fields before saving. **Add manually…** is available after choosing a media type if a title is missing or search is unavailable. Save, then hover over a cover to **Open** or **Edit** it.
+Download **Backlauncher-Windows.zip** from [GitHub Releases](https://github.com/kyocafe/Backlauncher/releases/latest), extract it into a writable folder and run **Backlauncher.exe**. The library starts empty. Click **New entry** to open the title search. Use the **Title** field and **Media** selector (initially blank), then choose a result. The entry editor opens with the title, media and cover filled in. Review its status and optional fields before saving. **Add manually…** is available after choosing a media type if a title is missing or search is unavailable. Save, then hover over a cover to **Open** or **Edit** it.
 
 All application data stays beside the executable. Move the whole folder, including `data` and `covers`, to carry your library with you. Backlauncher does not import data from AppData or from development versions.
 
@@ -122,7 +122,7 @@ Run `Test.ps1` to build and run the checks, or `Test.ps1 -ExecutablePath .\Backl
 
 Run `Package.ps1` to create `dist/Backlauncher-Windows.zip`. Use `-ExecutablePath .\Backlauncher.exe` to package an already tested build. Upload the ZIP as a GitHub Release asset. GitHub provides source archives alongside the release.
 
-The executable version is **1.2.0.0**. See [AGENTS.md](AGENTS.md) and [project notes](docs/ESTADO_PROYECTO.md) for maintenance guidance.
+The executable version is **1.0.0.0**. See [AGENTS.md](AGENTS.md) and [project notes](docs/ESTADO_PROYECTO.md) for maintenance guidance.
 
 **More options → Bulk delete** enables selection checkboxes in both views. Select entries and click **Delete selected**, or **Cancel** to leave without deleting. **Delete unused covers** permanently removes unreferenced images from the covers folder after confirmation; images needed for the current undo slot are preserved.
 
