@@ -78,10 +78,21 @@ public partial class MainWindow {
  bool RestoreBatch(){if(data.DeletedBatch==null||data.DeletedBatch.Count==0)return false;var before=data.Entries.ToList();var batch=data.DeletedBatch;try{foreach(var removed in batch.OrderBy(x=>x.Index)){if(data.Entries.Any(e=>e.Id==removed.Entry.Id))continue;data.Entries.Insert(Math.Min(removed.Index,data.Entries.Count),removed.Entry);}data.DeletedBatch=null;if(!preview)Store.Save(data);ResetFilters();}catch(Exception ex){data.Entries=before;data.DeletedBatch=batch;UI.Error(this,ex.Message);}return true;}
 }
 public static class OptionsContent {
- static StackPanel Section(Panel root,string title){var section=new StackPanel{Tag="SettingsSection:"+title,Margin=new Thickness(0,0,0,16)};var heading=UI.Serif(title,19);heading.Margin=new Thickness(0,4,0,12);section.Children.Add(heading);root.Children.Add(section);return section;}
+ static StackPanel Section(Panel root,string title,string key=null){var section=new StackPanel{Tag="SettingsSection:"+(key??title),Margin=new Thickness(0,0,0,16)};var heading=UI.Serif(title,19);heading.Margin=new Thickness(0,4,0,12);section.Children.Add(heading);root.Children.Add(section);return section;}
  static CheckBox AddCheck(Panel root,Window window,string text,Func<MainWindow,bool> get,Action<MainWindow,bool> set){var check=new CheckBox{Content=text,Margin=new Thickness(0,0,0,6)};check.ContentTemplate=(DataTemplate)ThemeColors.Parse("<DataTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'><TextBlock Text='{Binding}' TextWrapping='Wrap'/></DataTemplate>");root.Children.Add(check);bool initializing=false;window.Loaded+=(s,e)=>{initializing=true;var main=window.Owner as MainWindow;if(main!=null)check.IsChecked=get(main);initializing=false;};RoutedEventHandler changed=(s,e)=>{var main=window.Owner as MainWindow;if(main!=null&&!initializing)set(main,check.IsChecked==true);};check.Checked+=changed;check.Unchecked+=changed;return check;}
  static Slider AddFontSlider(Panel root,Window window,string title,Func<MainWindow,double> get,Action<MainWindow,double> set,double minimum=.85,double maximum=1.5){var label=UI.Label(title+" · 100%",13,UI.Text);root.Children.Add(label);var slider=new Slider{Minimum=minimum,Maximum=maximum,Value=1,TickFrequency=.05,IsSnapToTickEnabled=true,Width=260,HorizontalAlignment=HorizontalAlignment.Left,Margin=new Thickness(5,10,0,18)};System.Windows.Automation.AutomationProperties.SetName(slider,title);root.Children.Add(slider);bool initializing=false;window.Loaded+=(s,e)=>{initializing=true;var main=window.Owner as MainWindow;if(main!=null)slider.Value=get(main);initializing=false;label.Text=title+" · "+Math.Round(slider.Value*100)+"%";};slider.ValueChanged+=(s,e)=>{label.Text=title+" · "+Math.Round(slider.Value*100)+"%";var main=window.Owner as MainWindow;if(main!=null&&!initializing)set(main,slider.Value);};return slider;}
  static void AddPixelSlider(Panel root,Window window,string title,Func<MainWindow,double> get,Action<MainWindow,double> set,double maximum,double step){var label=UI.Label(title,13,UI.Text);root.Children.Add(label);var slider=new Slider{Minimum=0,Maximum=maximum,TickFrequency=step,IsSnapToTickEnabled=true,Width=260,HorizontalAlignment=HorizontalAlignment.Left,Margin=new Thickness(5,10,0,18)};System.Windows.Automation.AutomationProperties.SetName(slider,title);root.Children.Add(slider);bool initializing=false;Action update=()=>label.Text=title+" · "+slider.Value.ToString("0.#")+" px";window.Loaded+=(s,e)=>{initializing=true;var main=window.Owner as MainWindow;if(main!=null)slider.Value=get(main);initializing=false;update();};slider.ValueChanged+=(s,e)=>{update();var main=window.Owner as MainWindow;if(main!=null&&!initializing)set(main,slider.Value);};}
+ static void AddLabelPosition(Panel root,Window window,string label,bool includeBelowTitle,Func<MainWindow,CoverLabelPosition> get,Action<MainWindow,CoverLabelPosition> set){
+  var names=new[]{"Below title","Top left","Top right","Bottom left","Bottom right"};
+  int first=includeBelowTitle?0:1;
+  root.Children.Add(UI.Label(label,13,UI.Text));
+  var picker=UI.Combo(names.Skip(first),names[first]);picker.Width=180;picker.HorizontalAlignment=HorizontalAlignment.Left;picker.Margin=new Thickness(0,6,0,12);
+  System.Windows.Automation.AutomationProperties.SetName(picker,label);
+  root.Children.Add(picker);
+  bool initializing=false;
+  window.Loaded+=(s,e)=>{var main=window.Owner as MainWindow;if(main==null)return;initializing=true;picker.SelectedIndex=(int)get(main)-first;initializing=false;};
+  picker.SelectionChanged+=(s,e)=>{var main=window.Owner as MainWindow;if(main!=null&&!initializing&&picker.SelectedIndex>=0)set(main,(CoverLabelPosition)(picker.SelectedIndex+first));};
+ }
  public static void Build(Window window){UI.ConfigureWindow(window);window.Title="Options";window.Width=570;window.Height=650;window.MinWidth=430;window.MinHeight=380;window.WindowStartupLocation=WindowStartupLocation.CenterOwner;
   var frame=new DockPanel{Margin=new Thickness(18)};window.Content=frame;
   var close=UI.Button("Close",()=>window.Close());close.Margin=new Thickness(0,12,0,0);close.HorizontalAlignment=HorizontalAlignment.Right;DockPanel.SetDock(close,Dock.Bottom);frame.Children.Add(close);
@@ -101,15 +112,37 @@ public static class OptionsContent {
   AddCheck(general,window,"Use media/status colors for group separators",main=>main.ColoredGroupSeparators,(main,value)=>main.ColoredGroupSeparators=value);
   var coloredNames=AddCheck(general,window,"Use media/status colors for group names",main=>main.ColoredGroupNames,(main,value)=>main.ColoredGroupNames=value);
   var labelStyle=AddCheck(general,window,"Label style",main=>main.GroupLabelStyle,(main,value)=>main.GroupLabelStyle=value);labelStyle.Margin=new Thickness(24,0,0,6);labelStyle.SetBinding(UIElement.VisibilityProperty,new System.Windows.Data.Binding("IsChecked"){Source=coloredNames,Converter=new BooleanToVisibilityConverter()});
-  var covers=Section(coverRoot,"Covers");var coverChecks=new StackPanel();covers.Children.Add(coverChecks);
-  var sharing=new CheckBox{Content="Share rows between groups",Margin=new Thickness(0,0,0,6)};covers.Children.Add(sharing);
-  AddCheck(covers,window,"Two-line titles",main=>main.TwoLineCoverTitles,(main,value)=>main.TwoLineCoverTitles=value);
-  AddPixelSlider(covers,window,"Entry border width",main=>main.CoverBorderWidth,(main,value)=>main.CoverBorderWidth=value,6,.5);
+  var coverActions=Section(coverRoot,"Entry actions","Covers/Actions");
+  AddCheck(coverActions,window,"Click cover to launch and title to edit",main=>main.LaunchFromCover,(main,value)=>main.LaunchFromCover=value);
+  var covers=Section(coverRoot,"Card layout","Covers/Layout");
+  AddCheck(covers,window,"Share rows between groups",main=>main.ShareGroupRows,(main,value)=>main.ShareGroupRows=value);
   AddPixelSlider(covers,window,"Horizontal entry spacing",main=>main.CoverHorizontalSpacing,(main,value)=>main.CoverHorizontalSpacing=value,64,1);
-  AddFontSlider(covers,window,"Covers font size",main=>main.CoverFontScale,(main,value)=>main.CoverFontScale=value);
-  AddFontSlider(covers,window,"Covers group name size",main=>main.CoverGroupFontScale,(main,value)=>main.CoverGroupFontScale=value,.5,2);
+  AddPixelSlider(covers,window,"Vertical entry spacing",main=>main.CoverVerticalSpacing,(main,value)=>main.CoverVerticalSpacing=value,64,1);
+  AddPixelSlider(covers,window,"Entry border width",main=>main.CoverBorderWidth,(main,value)=>main.CoverBorderWidth=value,6,.5);
+  AddFontSlider(covers,window,"Card background opacity",main=>main.CoverBackgroundOpacity,(main,value)=>main.CoverBackgroundOpacity=value,0,1);
+  var coverInfo=Section(coverRoot,"Visible information","Covers/Information");
+  var coverChecks=new WrapPanel{ItemWidth=165};coverInfo.Children.Add(coverChecks);
+  foreach(CoverDetailFields field in Enum.GetValues(typeof(CoverDetailFields))){
+   if(field==CoverDetailFields.None||field==CoverDetailFields.All)continue;
+   AddCheck(coverChecks,window,"Show "+field.ToString().ToLowerInvariant(),main=>main.CoverDetailVisible(field),(main,value)=>main.SetCoverDetailVisible(field,value));
+  }
+  var coverLabels=Section(coverRoot,"Label placement","Covers/Labels");
+  AddLabelPosition(coverLabels,window,"Media label position",false,main=>main.CoverMediaPosition,(main,value)=>main.CoverMediaPosition=value);
+  AddLabelPosition(coverLabels,window,"Status label position",true,main=>main.CoverStatusPosition,(main,value)=>main.CoverStatusPosition=value);
+  var coverText=Section(coverRoot,"Text","Covers/Text");
+  AddCheck(coverText,window,"Two-line titles",main=>main.TwoLineCoverTitles,(main,value)=>main.TwoLineCoverTitles=value);
+  AddFontSlider(coverText,window,"Covers font size",main=>main.CoverFontScale,(main,value)=>main.CoverFontScale=value);
+  AddFontSlider(coverText,window,"Covers group name size",main=>main.CoverGroupFontScale,(main,value)=>main.CoverGroupFontScale=value,.5,2);
 
-  var list=Section(listRoot,"List");AddCheck(list,window,"Use media colors for media names",main=>main.ColoredListMedia,(main,value)=>main.ColoredListMedia=value);AddCheck(list,window,"Click cover to launch (also hides Open button)",main=>main.LaunchFromListCover,(main,value)=>main.LaunchFromListCover=value);AddFontSlider(list,window,"Group background opacity",main=>main.ListGroupOpacity,(main,value)=>main.ListGroupOpacity=value,0,1);AddCheck(list,window,"Hide separators",main=>main.HideListSeparators,(main,value)=>main.HideListSeparators=value);
+  var listActions=Section(listRoot,"Entry actions","List/Actions");
+  AddCheck(listActions,window,"Click cover to launch (also hides Open button)",main=>main.LaunchFromListCover,(main,value)=>main.LaunchFromListCover=value);
+  var listLayout=Section(listRoot,"Row layout","List/Layout");
+  var listCovers=AddFontSlider(listLayout,window,"List cover size",main=>main.ListCoverScale,(main,value)=>main.ListCoverScale=value,.5,1.5);
+  AddPixelSlider(listLayout,window,"Vertical entry spacing",main=>main.ListVerticalSpacing,(main,value)=>main.ListVerticalSpacing=value,64,1);
+  AddCheck(listLayout,window,"Hide separators",main=>main.HideListSeparators,(main,value)=>main.HideListSeparators=value);
+  AddFontSlider(listLayout,window,"Group background opacity",main=>main.ListGroupOpacity,(main,value)=>main.ListGroupOpacity=value,0,1);
+  var list=Section(listRoot,"Labels","List/Labels");
+  AddCheck(list,window,"Use media colors for media names",main=>main.ColoredListMedia,(main,value)=>main.ColoredListMedia=value);
   var listLabels=AddCheck(list,window,"Use label style",main=>main.ListLabelStyle,(main,value)=>main.ListLabelStyle=value);
   var labelOptions=new StackPanel{Margin=new Thickness(24,0,0,6)};
   list.Children.Add(labelOptions);
@@ -123,12 +156,10 @@ public static class OptionsContent {
   }
   AddFontSlider(labelOptions,window,"Label background opacity",main=>main.ListLabelOpacity,(main,value)=>main.ListLabelOpacity=value,0,1);
   AddFontSlider(labelOptions,window,"Label background size",main=>main.ListLabelSize,(main,value)=>main.ListLabelSize=value,.5,2);
-  AddPixelSlider(list,window,"Vertical entry spacing",main=>main.ListVerticalSpacing,(main,value)=>main.ListVerticalSpacing=value,64,1);
-  var listCovers=AddFontSlider(list,window,"List cover size",main=>main.ListCoverScale,(main,value)=>main.ListCoverScale=value,.5,1.5);
-  AddFontSlider(list,window,"List font size",main=>main.ListFontScale,(main,value)=>main.ListFontScale=value);
-  AddFontSlider(list,window,"List group name size",main=>main.ListGroupFontScale,(main,value)=>main.ListGroupFontScale=value,.5,2);
-  var oldMargins=new Dictionary<CheckBox,Thickness>();window.Loaded+=(s,e)=>{var main=window.Owner as MainWindow;if(main!=null){foreach(var check in main.OptionChecks){oldMargins[check]=check.Margin;check.Margin=new Thickness(0,0,0,6);(Convert.ToString(check.Content)=="Show media labels"?coverChecks:checks).Children.Add(check);}sharing.IsChecked=main.ShareGroupRows;main.TrackSizeSlider(listCovers);}WindowBounds.KeepDialogVisible(window);};window.Closed+=(s,e)=>{checks.Children.Clear();coverChecks.Children.Clear();foreach(var pair in oldMargins)pair.Key.Margin=pair.Value;oldMargins.Clear();};
-  sharing.Checked+=(s,e)=>{var main=window.Owner as MainWindow;if(main!=null)main.ShareGroupRows=true;};sharing.Unchecked+=(s,e)=>{var main=window.Owner as MainWindow;if(main!=null)main.ShareGroupRows=false;};
+  var listText=Section(listRoot,"Text","List/Text");
+  AddFontSlider(listText,window,"List font size",main=>main.ListFontScale,(main,value)=>main.ListFontScale=value);
+  AddFontSlider(listText,window,"List group name size",main=>main.ListGroupFontScale,(main,value)=>main.ListGroupFontScale=value,.5,2);
+  var oldMargins=new Dictionary<CheckBox,Thickness>();window.Loaded+=(s,e)=>{var main=window.Owner as MainWindow;if(main!=null){foreach(var check in main.OptionChecks){oldMargins[check]=check.Margin;check.Margin=new Thickness(0,0,0,6);(Convert.ToString(check.Content)=="Show media labels"?(Panel)coverChecks:checks).Children.Add(check);}main.TrackSizeSlider(listCovers);}WindowBounds.KeepDialogVisible(window);};window.Closed+=(s,e)=>{foreach(var pair in oldMargins){((Panel)pair.Key.Parent).Children.Remove(pair.Key);pair.Key.Margin=pair.Value;}oldMargins.Clear();};
   BackgroundContent.Build(Section(root,"Custom background"),window);
   var librarySection=Section(root,"Library");
   var restore=UI.Button("Restore last deleted",()=>{var main=window.Owner as MainWindow;if(main!=null)main.UndoDelete();});restore.HorizontalAlignment=HorizontalAlignment.Left;restore.Margin=new Thickness(0,0,0,12);librarySection.Children.Add(restore);window.Loaded+=(s,e)=>{var main=window.Owner as MainWindow;restore.IsEnabled=main!=null&&main.CanRestore;};restore.Click+=(s,e)=>{var main=window.Owner as MainWindow;restore.IsEnabled=main!=null&&main.CanRestore;};

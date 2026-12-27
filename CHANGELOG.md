@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.0.0
+## 1.0
 
 - Replace About with More options, including persistent display/launch preferences, unused-cover cleanup and bulk deletion with batch restore.
 - Steam launch search fills only the App ID and preserves entry metadata and cover framing.

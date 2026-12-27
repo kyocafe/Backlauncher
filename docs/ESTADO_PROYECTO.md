@@ -1,6 +1,6 @@
 # Estado de Backlauncher
 
-Base para la primera publicación en GitHub. Versión del ejecutable 1.2.0.0. Compila con el compilador de .NET Framework incluido en Windows y librerías WPF. Las pruebas funcionales se compilan con la aplicación y se ejecutan con argumentos de prueba en carpetas aisladas.
+Base para la primera publicación en GitHub. Versión del ejecutable 1.0.0.0. Compila con el compilador de .NET Framework incluido en Windows y librerías WPF. Las pruebas funcionales se compilan con la aplicación y se ejecutan con argumentos de prueba en carpetas aisladas.
 
 ## Dónde hacer cambios
 
@@ -22,6 +22,6 @@ List permite elegir qué campos llevan etiqueta, ajustar el tamaño y la opacida
 .\Package.ps1 -ExecutablePath .\Backlauncher.exe
 ```
 
-El ZIP resultante es `dist/Backlauncher-Windows.zip`. Contiene el EXE y el README. Adjunta ese archivo a la release con la etiqueta `v1.2.0.0`. GitHub genera sus propios archivos de código fuente.
+El ZIP resultante es `dist/Backlauncher-Windows.zip`. Contiene el EXE y el README. Adjunta ese archivo a la release con la etiqueta `v1.0`. GitHub genera sus propios archivos de código fuente.
 
-Deja `Repository.txt` vacío hasta conocer la URL pública definitiva. Si lo rellenas, vuelve a compilar, probar y empaquetar porque el texto se incrusta en el ejecutable. Mantén fuera del repositorio los datos portátiles, portadas, archivos compilados e informes de pruebas. Usa una carpeta aislada para validar el ZIP.
+Si cambia la URL pública, actualiza `Repository.txt` y vuelve a compilar, probar y empaquetar. La URL se incrusta en el ejecutable. Mantén fuera del repositorio los datos portátiles, portadas, archivos compilados e informes de pruebas. Usa una carpeta aislada para validar el ZIP.

@@ -14,6 +14,12 @@ public enum ListLabelFields {
  None=0, Title=1, Media=2, Status=4, Progress=8, Score=16, Start=32, End=64, LastOpened=128, Notes=256,
  All=Title|Media|Status|Progress|Score|Start|End|LastOpened|Notes
 }
+[Flags]
+public enum CoverDetailFields {
+ None=0, Title=1, Status=2, Progress=4, Score=8, Notes=16,
+ All=Title|Status|Progress|Score|Notes
+}
+public enum CoverLabelPosition { BelowTitle, TopLeft, TopRight, BottomLeft, BottomRight }
 public class ListLabelBackgroundConverter:IMultiValueConverter {
  public object Convert(object[] values,Type targetType,object parameter,CultureInfo culture){
   var brush=values[0] as SolidColorBrush;
@@ -57,7 +63,7 @@ public partial class MainWindow {
   try{
    var library=new Library();string title="A very long story title that should wrap into two lines with room for details below";library.Entries.Add(new Entry{Title=title,Media="Anime",Status="Completed",Progress=12,Total=12,Notes="A note",Score=8.5});
    var main=new MainWindow(library);main.Show();main.UpdateLayout();check(!main.ColoredGroupNames&&!main.TwoLineCoverTitles&&main.ListCoverScale==1,"old preferences retain original defaults");
-   var options=new AboutWindow{Owner=main};options.Show();options.UpdateLayout();var checks=OptionTestTools.Find<CheckBox>(options).ToList();var colored=checks.Single(c=>Convert.ToString(c.Content)=="Use media/status colors for group names");var twoLines=checks.Single(c=>Convert.ToString(c.Content)=="Two-line titles");var sharing=checks.Single(c=>Convert.ToString(c.Content)=="Share rows between groups");check(Convert.ToString(((FrameworkElement)sharing.Parent).Tag)=="SettingsSection:Covers"&&Convert.ToString(((FrameworkElement)colored.Parent).Tag)=="SettingsSection:General","view-specific and shared options are separated");
+   var options=new AboutWindow{Owner=main};options.Show();options.UpdateLayout();var checks=OptionTestTools.Find<CheckBox>(options).ToList();var colored=checks.Single(c=>Convert.ToString(c.Content)=="Use media/status colors for group names");var twoLines=checks.Single(c=>Convert.ToString(c.Content)=="Two-line titles");var sharing=checks.Single(c=>Convert.ToString(c.Content)=="Share rows between groups");check(Convert.ToString(((FrameworkElement)sharing.Parent).Tag)=="SettingsSection:Covers/Layout"&&Convert.ToString(((FrameworkElement)colored.Parent).Tag)=="SettingsSection:General","view-specific and shared options are separated");
    main.SetGroup("Media");main.UpdateLayout();var heading=TrialVisuals<TextBlock>(main).Single(t=>Convert.ToString(t.Tag)=="GroupHeading");check(ReferenceEquals(heading.Foreground,UI.Brush("GroupTitle")),"unchecked groups retain accent");
    colored.IsChecked=true;main.UpdateLayout();heading=TrialVisuals<TextBlock>(main).Single(t=>Convert.ToString(t.Tag)=="GroupHeading");check(ReferenceEquals(heading.Foreground,UI.Brush("MediaGroupAnime")),"cover media heading uses its media color");
    main.SetGroup("Status");main.UpdateLayout();heading=TrialVisuals<TextBlock>(main).Single(t=>Convert.ToString(t.Tag)=="GroupHeading");check(ReferenceEquals(heading.Foreground,UI.StatusColor("Completed")),"cover status heading uses status color");
@@ -83,8 +89,8 @@ public partial class MainWindow {
    coverNames.Value=1.4;main.UpdateLayout();check(main.ListGroupFontScale==1&&Math.Abs(heading.FontSize-18)<.01,"Covers group slider leaves List headings unchanged");
    main.SetView("Covers");main.UpdateLayout();heading=TrialVisuals<TextBlock>(main).Single(t=>Convert.ToString(t.Tag)=="GroupHeading");check(Math.Abs(heading.FontSize-25.2)<.01,"Covers group heading uses selected size");main.CoverFontScale=1.25;main.UpdateLayout();heading=TrialVisuals<TextBlock>(main).Single(t=>Convert.ToString(t.Tag)=="GroupHeading");check(Math.Abs(heading.FontSize-25.2)<.01,"entry font size does not change group name size");main.CoverFontScale=1;
    main.SetView("List");main.UpdateLayout();listNames.Value=.8;main.UpdateLayout();heading=TrialVisuals<TextBlock>(main).Single(t=>Convert.ToString(t.Tag)=="GroupHeading");check(Math.Abs(heading.FontSize-14.4)<.01&&main.CoverGroupFontScale==1.4,"List group slider updates its heading independently");
-   var sections=OptionTestTools.Find<StackPanel>(options).Where(p=>Convert.ToString(p.Tag).StartsWith("SettingsSection:")).ToList();check(sections.Select(p=>Convert.ToString(p.Tag)).SequenceEqual(new[]{"SettingsSection:General","SettingsSection:Custom background","SettingsSection:Library","SettingsSection:Covers","SettingsSection:List"}),"Settings has Custom background above Library");
-   foreach(string section in new[]{"General","Covers","List"}){var selectedTab=OptionTestTools.Select(options,section=="General"?"Settings":section=="Covers"?"Cover view":"List view");var scroll=(ScrollViewer)selectedTab.Content;var panel=sections.Single(p=>Convert.ToString(p.Tag)=="SettingsSection:"+section);scroll.ScrollToVerticalOffset(panel.TranslatePoint(new Point(),(UIElement)scroll.Content).Y);options.UpdateLayout();ReviewTests.Pump(50);Program.CaptureVisual(options,Path.Combine(root,"settings-"+section.ToLowerInvariant()+".png"));}
+   var sections=OptionTestTools.Find<StackPanel>(options).Where(p=>Convert.ToString(p.Tag).StartsWith("SettingsSection:")).ToList();check(sections.Select(p=>Convert.ToString(p.Tag)).SequenceEqual(new[]{"SettingsSection:General","SettingsSection:Custom background","SettingsSection:Library","SettingsSection:Covers/Actions","SettingsSection:Covers/Layout","SettingsSection:Covers/Information","SettingsSection:Covers/Labels","SettingsSection:Covers/Text","SettingsSection:List/Actions","SettingsSection:List/Layout","SettingsSection:List/Labels","SettingsSection:List/Text"}),"Settings has Custom background above Library");
+   foreach(string section in new[]{"General","Covers","List"}){var selectedTab=OptionTestTools.Select(options,section=="General"?"Settings":section=="Covers"?"Cover view":"List view");var scroll=(ScrollViewer)selectedTab.Content;var panel=sections.Single(p=>Convert.ToString(p.Tag)=="SettingsSection:"+(section=="General"?section:section+"/Actions"));scroll.ScrollToVerticalOffset(panel.TranslatePoint(new Point(),(UIElement)scroll.Content).Y);options.UpdateLayout();ReviewTests.Pump(50);Program.CaptureVisual(options,Path.Combine(root,"settings-"+section.ToLowerInvariant()+".png"));}
    check(!main.HideGroupSeparators&&!main.ColoredGroupSeparators&&main.CoverBorderWidth==1&&main.CoverHorizontalSpacing==16,"new options preserve previous defaults");
    var hideGroups=checks.Single(c=>Convert.ToString(c.Content)=="Hide group separators");var colorLines=checks.Single(c=>Convert.ToString(c.Content)=="Use media/status colors for group separators");hideLines.IsChecked=false;main.SetView("Covers");main.SetGroup("Media");main.UpdateLayout();var coverLine=TrialVisuals<Border>(main.groupedCards).Single(b=>Convert.ToString(b.Tag)=="CoverGroupSeparator");hideGroups.IsChecked=true;check(coverLine.Visibility==Visibility.Collapsed,"shared option hides cover group separators");hideGroups.IsChecked=false;colored.IsChecked=false;main.UpdateLayout();coverLine=TrialVisuals<Border>(main.groupedCards).Single(b=>Convert.ToString(b.Tag)=="CoverGroupSeparator");colorLines.IsChecked=true;check(ReferenceEquals(coverLine.Background,UI.MediaColor("Anime"))&&coverLine.Visibility==Visibility.Visible,"media separators are colored independently of group-name colors");ThemeColors.Apply(new[]{new ColorSetting{Key="#914B53",Hex="#234567"}});check(((SolidColorBrush)coverLine.Background).Color.ToString()=="#FF234567","group separator follows live media palette edits");ThemeColors.Apply(null);colored.IsChecked=true;
    main.SetView("List");main.UpdateLayout();var listLine=TrialVisuals<Border>(main.table).Single(b=>Convert.ToString(b.Tag)=="ListGroupSeparator");check(ReferenceEquals(listLine.BorderBrush,UI.MediaColor("Anime")),"list uses the same per-media separator color");hideGroups.IsChecked=true;check(ReferenceEquals(listLine.BorderBrush,Brushes.Transparent)&&!ReferenceEquals(main.table.Resources["ListRowSeparator"],Brushes.Transparent),"group lines hide independently of list row separators");hideGroups.IsChecked=false;main.SetGroup("Status");main.UpdateLayout();listLine=TrialVisuals<Border>(main.table).Single(b=>Convert.ToString(b.Tag)=="ListGroupSeparator");check(ReferenceEquals(listLine.BorderBrush,UI.StatusColor("Completed")),"status separators use the corresponding status color");colorLines.IsChecked=false;check(ReferenceEquals(listLine.BorderBrush,UI.GroupLine),"turning group colors off restores the shared separator color");colorLines.IsChecked=true;
@@ -95,7 +101,7 @@ public partial class MainWindow {
    var mediaColors=checks.Single(c=>Convert.ToString(c.Content)=="Use media colors for media names");check(!main.ColoredListMedia,"list media colors are off for old preferences");var sampleRow=main.RowFor(library.Entries[0].Id);var rowStyle=main.table.ItemContainerStyle;mediaColors.IsChecked=true;main.UpdateLayout();var mediaText=TrialVisuals<TextBlock>(main.table).First(t=>ReferenceEquals(t.DataContext,sampleRow)&&t.Text==sampleRow.Media);check(ReferenceEquals(mediaText.Foreground,UI.MediaColor(sampleRow.Media))&&ReferenceEquals(sampleRow,main.RowFor(sampleRow.Item.Id))&&ReferenceEquals(rowStyle,main.table.ItemContainerStyle),"list media names recolor existing rows without rebuilding");ThemeColors.Apply(new[]{new ColorSetting{Key="#914B53",Hex="#DDAACC"}});check(((SolidColorBrush)mediaText.Foreground).Color.ToString()=="#FFDDAACC","media names follow live palette edits");ThemeColors.Apply(null);mediaColors.IsChecked=false;main.UpdateLayout();check(ReferenceEquals(mediaText.Foreground,UI.Muted),"turning media colors off restores secondary text");mediaColors.IsChecked=true;Program.CaptureVisual(main,Path.Combine(root,"list-media-colors.png"));
    var listLabels=checks.Single(c=>Convert.ToString(c.Content)=="Use label style");
    var mediaLabel=checks.Single(c=>Convert.ToString(c.Content)=="Media");
-   var spacing=OptionTestTools.Find<Slider>(options).Single(s=>System.Windows.Automation.AutomationProperties.GetName(s)=="Vertical entry spacing");
+   var spacing=OptionTestTools.Find<Slider>(options).Single(s=>System.Windows.Automation.AutomationProperties.GetName(s)=="Vertical entry spacing"&&Convert.ToString(((FrameworkElement)s.Parent).Tag)=="SettingsSection:List/Layout");
    var opacity=OptionTestTools.Find<Slider>(options).Single(s=>System.Windows.Automation.AutomationProperties.GetName(s)=="Label background opacity");
    var size=OptionTestTools.Find<Slider>(options).Single(s=>System.Windows.Automation.AutomationProperties.GetName(s)=="Label background size");
    var labelOptions=(UIElement)size.Parent;
@@ -137,11 +143,131 @@ public partial class MainWindow {
    check(Math.Abs(separatorTop-(gapStart+gapEnd)/2)<1&&ReferenceEquals(separator.BorderBrush,UI.Brush("RowSeparator")),"rendered separator sits midway between adjacent rows");
    Program.CaptureVisual(main,Path.Combine(root,"list-labels.png"));
    hideLines.IsChecked=true;main.UpdateLayout();
+   CheckCoverCustomization(main,options,library.Entries[0],root,check);
    OptionsStore.Save(main.CurrentSettings());options.Close();main.Close();var reopened=new MainWindow(library);reopened.Show();reopened.UpdateLayout();check(reopened.ColoredGroupNames&&reopened.TwoLineCoverTitles&&reopened.ListCoverScale==1.5&&reopened.GroupLabelStyle&&reopened.HideListSeparators,"all layout settings persist on reopen");check(reopened.CoverGroupFontScale==1.4&&reopened.ListGroupFontScale==.8,"both group name sizes persist on reopen");check(reopened.HideGroupSeparators&&reopened.ColoredGroupSeparators&&reopened.CoverBorderWidth==3&&reopened.CoverHorizontalSpacing==32,"separator colors, visibility, border and spacing preferences persist");check(reopened.ColoredListMedia&&reopened.table.Items.Cast<EntryRow>().All(r=>ReferenceEquals(r.MediaBrush,UI.MediaColor(r.Media))),"list media color option persists across restart");
    check(reopened.ListLabelStyle&&!reopened.ListLabelEnabled(ListLabelFields.Media)&&reopened.ListLabelEnabled(ListLabelFields.Status)&&reopened.ListVerticalSpacing==20&&Math.Abs(reopened.ListLabelOpacity-.1)<.001&&reopened.ListLabelSize==1.5,"labels, per-field selections, opacity, size and spacing persist on reopen");
+   check(reopened.LaunchFromCover&&reopened.CoverVerticalSpacing==36&&Math.Abs(reopened.CoverBackgroundOpacity-.45)<.001&&reopened.CoverMediaPosition==CoverLabelPosition.BottomRight&&reopened.CoverStatusPosition==CoverLabelPosition.BottomRight&&!reopened.CoverDetailVisible(CoverDetailFields.Score),"cover customization persists across restart");
    reopened.Close();
    File.WriteAllText(Path.Combine(root,"settings-extras-results.txt"),"PASS: "+count+" grouping, title, thumbnail and persistence checks");return 0;
   }catch(Exception ex){File.WriteAllText(Path.Combine(root,"settings-extras-results.txt"),ex.ToString());return 1;}finally{ThemeColors.Apply(null);}
+ }
+ static void CheckCoverCustomization(MainWindow main,Window options,Entry entry,string root,Action<bool,string> check){
+  main.SetView("Covers");main.SetGroup("None");main.UpdateLayout();
+  Func<CoverCard> card=()=>main.coverCards[entry];
+  Func<string,CheckBox> toggle=name=>OptionTestTools.Find<CheckBox>(options).Single(c=>Convert.ToString(c.Content)==name);
+  Func<string,Slider> slider=name=>OptionTestTools.Find<Slider>(options).Single(s=>
+   System.Windows.Automation.AutomationProperties.GetName(s)==name&&Convert.ToString(((FrameworkElement)s.Parent).Tag)=="SettingsSection:Covers/Layout");
+  Func<string,ComboBox> combo=name=>OptionTestTools.Find<ComboBox>(options).Single(c=>System.Windows.Automation.AutomationProperties.GetName(c)==name);
+  Func<string,Button> link=name=>TrialVisuals<Button>(card()).Single(b=>Convert.ToString(b.Tag)==name);
+  var original=card();
+  check(!main.LaunchFromCover&&original.Margin.Bottom==24&&original.Background.Opacity==1&&original.StatusBadge==null,"old preferences retain the Covers appearance and actions");
+  slider("Vertical entry spacing").Value=36;
+  slider("Card background opacity").Value=.45;
+  main.UpdateLayout();
+  check(ReferenceEquals(original,card())&&card().Margin.Bottom==36&&card().Margin.Right==main.CoverHorizontalSpacing,"vertical spacing updates existing cards independently of horizontal spacing");
+  check(Math.Abs(card().Background.Opacity-.45)<.001&&card().Opacity==1&&card().MediaBadge.Background.Opacity==1,"only the card background becomes translucent");
+  ThemeColors.Apply(new[]{new ColorSetting{Key="CardBackground",Hex="#123456"}});
+  check(((SolidColorBrush)card().Background).Color.ToString()=="#FF123456","translucent card background still follows the theme");
+  ThemeColors.Apply(null);
+  combo("Media label position").SelectedItem="Bottom right";
+  combo("Status label position").SelectedItem="Bottom right";main.UpdateLayout();
+  var slot=(StackPanel)card().MediaBadge.Parent;
+  check(slot.HorizontalAlignment==HorizontalAlignment.Right&&slot.VerticalAlignment==VerticalAlignment.Bottom&&ReferenceEquals(slot,card().StatusBadge.Parent)&&card().StatusBadge.TranslatePoint(new Point(),slot).Y>=card().MediaBadge.ActualHeight,"labels share a corner without overlapping");
+  var placeholderTitle=TrialVisuals<TextBlock>(card()).Single(t=>t.Text==entry.Title&&t.FontSize==24);
+  var imageArea=(Grid)slot.Parent;
+  check(placeholderTitle.TranslatePoint(new Point(0,placeholderTitle.ActualHeight),imageArea).Y<slot.TranslatePoint(new Point(),imageArea).Y,"the placeholder title stays clear of bottom labels");
+  toggle("Show status").IsChecked=false;toggle("Show score").IsChecked=false;toggle("Show progress").IsChecked=false;toggle("Show notes").IsChecked=false;main.UpdateLayout();
+  check(card().StatusBadge==null&&card().ProgressLine==null&&!TrialVisuals<TextBlock>(card()).Any(t=>t.Text=="8.5")&&!TrialVisuals<Border>(card()).Any(b=>System.Windows.Automation.AutomationProperties.GetName(b)=="Notes"),"visible information options hide their own fields");
+  toggle("Show status").IsChecked=true;toggle("Show progress").IsChecked=true;toggle("Show notes").IsChecked=true;
+  toggle("Click cover to launch and title to edit").IsChecked=true;main.UpdateLayout();
+  var open=link("CoverOpenLink");
+  var edit=link("CoverTitleLink");
+  check(open.IsEnabled&&open.ActualHeight==CoverFraming.CardHeight&&edit.IsEnabled,"cover and title provide independent, keyboard-accessible buttons");
+  edit.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));main.UpdateLayout();
+  check(main.inlineEditor!=null,"the title opens the shared entry editor");
+  main.CloseInline(false);
+  string marker=Path.Combine(root,"direct-cover-launch.txt");
+  entry.TargetType="Program or file";entry.Target=System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName;
+  entry.Arguments="--marker \""+marker+"\"";
+  link("CoverOpenLink").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+  for(int i=0;i<20&&!File.Exists(marker);i++)ReviewTests.Pump(100);
+  check(File.Exists(marker)&&entry.LastOpened.HasValue&&main.inlineEditor==null,"clicking the cover launches the entry and records its timestamp");
+  toggle("Show title").IsChecked=false;main.UpdateLayout();
+  check(!TrialVisuals<TextBlock>(card()).Any(t=>t.Text==entry.Title)&&link("CoverEditFallback").IsVisible,"hidden title leaves a reachable Edit action");
+  main.BeginBulk();main.UpdateLayout();
+  check(!TrialVisuals<Button>(card()).Any(b=>Convert.ToString(b.Tag)=="CoverOpenLink"),"bulk selection suppresses direct launching");
+  main.EndBulk();toggle("Show title").IsChecked=true;main.UpdateLayout();
+  Program.CaptureVisual(main,Path.Combine(root,"covers-customization.png"));
+  main.SetView("List");main.SetGroup("Media");main.UpdateLayout();
+ }
+ bool launchFromCover;
+ CoverDetailFields coverDetails=CoverDetailFields.All;
+ CoverLabelPosition coverMediaPosition=CoverLabelPosition.TopLeft,coverStatusPosition=CoverLabelPosition.BelowTitle;
+ double coverVerticalSpacing=24,coverBackgroundOpacity=1;
+ SolidColorBrush coverBackground;
+ internal bool LaunchFromCover{
+  get{return launchFromCover;}
+  set{if(launchFromCover==value)return;launchFromCover=value;RefreshCoverPresentation();}
+ }
+ internal bool CoverDetailVisible(CoverDetailFields field){return (coverDetails&field)==field;}
+ internal void SetCoverDetailVisible(CoverDetailFields field,bool visible){
+  var updated=visible?coverDetails|field:coverDetails&~field;
+  if(coverDetails==updated)return;
+  coverDetails=updated;
+  RefreshCoverPresentation();
+ }
+ internal CoverLabelPosition CoverMediaPosition{
+  get{return coverMediaPosition;}
+  set{if(coverMediaPosition==value)return;coverMediaPosition=value;RefreshCoverPresentation();}
+ }
+ internal CoverLabelPosition CoverStatusPosition{
+  get{return coverStatusPosition;}
+  set{if(coverStatusPosition==value)return;coverStatusPosition=value;RefreshCoverPresentation();}
+ }
+ void RefreshCoverPresentation(){coverCards.Clear();if(currentView=="Covers")Refresh();else ScheduleSettings();}
+ internal double CoverVerticalSpacing{
+  get{return coverVerticalSpacing;}
+  set{
+   coverVerticalSpacing=CoverFraming.Clamp(value,0,64,24);
+   foreach(var card in coverCards.Values)card.Margin=CoverCardMargin;
+   ScheduleSettings();
+  }
+ }
+ Thickness CoverCardMargin{get{return new Thickness(0,0,coverHorizontalSpacing,coverVerticalSpacing);}}
+ internal double CoverBackgroundOpacity{
+  get{return coverBackgroundOpacity;}
+  set{
+   coverBackgroundOpacity=CoverFraming.Clamp(value,0,1,1);
+   if(coverBackground!=null)coverBackground.Opacity=coverBackgroundOpacity;
+   ScheduleSettings();
+  }
+ }
+ Brush CoverBackground(){
+  if(coverBackground==null){
+   coverBackground=new SolidColorBrush{Opacity=coverBackgroundOpacity};
+   BindingOperations.SetBinding(coverBackground,SolidColorBrush.ColorProperty,new Binding("Color"){Source=UI.Brush("CardBackground")});
+  }
+  return coverBackground;
+ }
+ static void PlaceCoverLabel(Grid cover,Border badge,CoverLabelPosition position){
+  var slot=cover.Children.OfType<StackPanel>().FirstOrDefault(panel=>Equals(panel.Tag,position));
+  if(slot==null){
+   bool right=position==CoverLabelPosition.TopRight||position==CoverLabelPosition.BottomRight;
+   bool bottom=position==CoverLabelPosition.BottomLeft||position==CoverLabelPosition.BottomRight;
+   slot=new StackPanel{Tag=position,IsHitTestVisible=false,Margin=new Thickness(10),
+    HorizontalAlignment=right?HorizontalAlignment.Right:HorizontalAlignment.Left,
+    VerticalAlignment=bottom?VerticalAlignment.Bottom:VerticalAlignment.Top};
+   cover.Children.Add(slot);
+  }
+  badge.HorizontalAlignment=slot.HorizontalAlignment;
+  slot.Children.Add(badge);
+ }
+ static Button CoverLink(string name,Action action){
+  var button=new Button{ToolTip=name};
+  button.SetResourceReference(FrameworkElement.StyleProperty,"EntryLink");
+  System.Windows.Automation.AutomationProperties.SetName(button,name);
+  button.Click+=(sender,args)=>action();
+  return button;
  }
  bool listLabelStyle;
  ListLabelFields listLabelFields=ListLabelFields.All;

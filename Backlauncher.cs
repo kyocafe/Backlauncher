@@ -21,8 +21,8 @@ using System.Windows.Data;
 
 [assembly:System.Reflection.AssemblyTitle("Backlauncher")]
 [assembly:System.Reflection.AssemblyProduct("Backlauncher")]
-[assembly:System.Reflection.AssemblyVersion("1.2.0.0")]
-[assembly:System.Reflection.AssemblyFileVersion("1.2.0.0")]
+[assembly:System.Reflection.AssemblyVersion("1.0.0.0")]
+[assembly:System.Reflection.AssemblyFileVersion("1.0.0.0")]
 namespace BacklauncherApp {
 public class Entry {
  public string Id { get; set; }
@@ -56,6 +56,7 @@ public class ViewSettings { public bool? InlineEditor{get;set;}public bool? Hide
  public BackgroundSettings CustomBackground{get;set;}
  public List<ColorSetting> Colors{get;set;}public string TitleFontFamily{get;set;}public string InterfaceFontFamily{get;set;}
  public List<ColumnSetting> Columns{get;set;}
+  public bool LaunchFromCover{get;set;}public CoverDetailFields? CoverDetails{get;set;}public CoverLabelPosition CoverMediaPosition{get;set;}public CoverLabelPosition CoverStatusPosition{get;set;}public double? CoverVerticalSpacing{get;set;}public double? CoverBackgroundOpacity{get;set;}
   public bool ListLabelStyle{get;set;}public ListLabelFields? ListLabelFields{get;set;}public double ListVerticalSpacing{get;set;}public double? ListLabelOpacity{get;set;}public double? ListLabelSize{get;set;}
   public bool? ColoredListMedia{get;set;}public bool? HideGroupSeparators{get;set;}public bool? ColoredGroupSeparators{get;set;}public double? CoverBorderWidth{get;set;}public double? CoverHorizontalSpacing{get;set;}public double CoverGroupFontScale{get;set;}public double ListGroupFontScale{get;set;}public bool? GroupLabelStyle{get;set;}public bool? HideListSeparators{get;set;}public bool? ColoredGroupNames{get;set;}public bool? TwoLineCoverTitles{get;set;}public double ListCoverScale{get;set;}public bool? ShareGroupRows{get;set;}public double FontScale{get;set;}public double ListFontScale{get;set;}public double CoverFontScale{get;set;}public bool? CloseAfterLaunch{get;set;}public bool? ShowMediaLabels{get;set;}public bool? ShowLastOpened{get;set;}public double CoverScale{get;set;}public double ListScale{get;set;}public string RetroArchPath{get;set;}public string RetroLastCore{get;set;}
  public string ViewMode{get;set;}public string Sort{get;set;}public bool SortReversed{get;set;}public string GroupBy{get;set;}public string Search{get;set;}
@@ -378,7 +379,7 @@ CheckBox showMediaLabels;
  }
  void AddFilter(Panel panel,string name,ComboBox b) { var p=new StackPanel { Margin=new Thickness(0,0,0,8) }; p.Children.Add(InteractionStyles.FilterLabel(name)); b.Height=38; p.Children.Add(b); panel.Children.Add(p); }
  static bool Finite(double value){return !double.IsNaN(value)&&!double.IsInfinity(value);}
- void RestoreSettings(ViewSettings settings){if(settings==null)return;inlineEditorEnabled=settings.InlineEditor??settings.ListInlineEditor??settings.CoverInlineEditor??true;launchFromListCover=settings.LaunchFromListCover??false;listGroupOpacity=CoverFraming.Clamp(settings.ListGroupOpacity??1,0,1,1);shareGroupRows=settings.ShareGroupRows??true;hideGroupSeparators=settings.HideGroupSeparators??false;coloredGroupSeparators=settings.ColoredGroupSeparators??false;coverBorderWidth=CoverFraming.Clamp(settings.CoverBorderWidth??1,0,6,1);coverHorizontalSpacing=CoverFraming.Clamp(settings.CoverHorizontalSpacing??16,0,64,16);coverGroupFontScale=ValidScale(settings.CoverGroupFontScale,.5,2);listGroupFontScale=ValidScale(settings.ListGroupFontScale,.5,2);coloredGroupNames=settings.ColoredGroupNames??false;groupLabelStyle=settings.GroupLabelStyle??false;hideListSeparators=settings.HideListSeparators??false;coloredListMedia=settings.ColoredListMedia??false;listLabelStyle=settings.ListLabelStyle;listLabelFields=(settings.ListLabelFields??ListLabelFields.All)&ListLabelFields.All;listVerticalSpacing=CoverFraming.Clamp(settings.ListVerticalSpacing,0,64,0);listLabelOpacity=CoverFraming.Clamp(settings.ListLabelOpacity??1,0,1,1);listLabelSize=CoverFraming.Clamp(settings.ListLabelSize??1,.5,2,1);twoLineCoverTitles=settings.TwoLineCoverTitles??false;listCoverScale=ValidScale(settings.ListCoverScale,.5,1.5);listFontScale=ValidScale(settings.ListFontScale>0?settings.ListFontScale:settings.FontScale,.85,1.5);coverFontScale=ValidScale(settings.CoverFontScale>0?settings.CoverFontScale:settings.FontScale,.85,1.5);retroArchPath=settings.RetroArchPath;retroLastCore=settings.RetroLastCore;RestoreColumns(settings.Columns);coverScale=ValidScale(settings.CoverScale,CoverMinimum,CoverMaximum);listScale=ValidScale(settings.ListScale,ListMinimum,ListMaximum);SyncEntrySize();search.Text=settings.Search??"";HideSearchBox=settings.HideSearchBox??false;if(settings.Media!=null)media.SetSelection(settings.Media);if(settings.States!=null)state.SetSelection(settings.States);if(sort.Items.Contains(settings.Sort))sort.SelectedItem=settings.Sort;if(groupBy.Items.Contains(settings.GroupBy))groupBy.SelectedItem=settings.GroupBy;sortReversed=settings.SortReversed;
+ void RestoreSettings(ViewSettings settings){if(settings==null)return;inlineEditorEnabled=settings.InlineEditor??settings.ListInlineEditor??settings.CoverInlineEditor??true;launchFromListCover=settings.LaunchFromListCover??false;launchFromCover=settings.LaunchFromCover;coverDetails=(settings.CoverDetails??CoverDetailFields.All)&CoverDetailFields.All;coverMediaPosition=settings.CoverMediaPosition==CoverLabelPosition.BelowTitle?CoverLabelPosition.TopLeft:settings.CoverMediaPosition;coverStatusPosition=settings.CoverStatusPosition;coverVerticalSpacing=CoverFraming.Clamp(settings.CoverVerticalSpacing??24,0,64,24);coverBackgroundOpacity=CoverFraming.Clamp(settings.CoverBackgroundOpacity??1,0,1,1);listGroupOpacity=CoverFraming.Clamp(settings.ListGroupOpacity??1,0,1,1);shareGroupRows=settings.ShareGroupRows??true;hideGroupSeparators=settings.HideGroupSeparators??false;coloredGroupSeparators=settings.ColoredGroupSeparators??false;coverBorderWidth=CoverFraming.Clamp(settings.CoverBorderWidth??1,0,6,1);coverHorizontalSpacing=CoverFraming.Clamp(settings.CoverHorizontalSpacing??16,0,64,16);coverGroupFontScale=ValidScale(settings.CoverGroupFontScale,.5,2);listGroupFontScale=ValidScale(settings.ListGroupFontScale,.5,2);coloredGroupNames=settings.ColoredGroupNames??false;groupLabelStyle=settings.GroupLabelStyle??false;hideListSeparators=settings.HideListSeparators??false;coloredListMedia=settings.ColoredListMedia??false;listLabelStyle=settings.ListLabelStyle;listLabelFields=(settings.ListLabelFields??ListLabelFields.All)&ListLabelFields.All;listVerticalSpacing=CoverFraming.Clamp(settings.ListVerticalSpacing,0,64,0);listLabelOpacity=CoverFraming.Clamp(settings.ListLabelOpacity??1,0,1,1);listLabelSize=CoverFraming.Clamp(settings.ListLabelSize??1,.5,2,1);twoLineCoverTitles=settings.TwoLineCoverTitles??false;listCoverScale=ValidScale(settings.ListCoverScale,.5,1.5);listFontScale=ValidScale(settings.ListFontScale>0?settings.ListFontScale:settings.FontScale,.85,1.5);coverFontScale=ValidScale(settings.CoverFontScale>0?settings.CoverFontScale:settings.FontScale,.85,1.5);retroArchPath=settings.RetroArchPath;retroLastCore=settings.RetroLastCore;RestoreColumns(settings.Columns);coverScale=ValidScale(settings.CoverScale,CoverMinimum,CoverMaximum);listScale=ValidScale(settings.ListScale,ListMinimum,ListMaximum);SyncEntrySize();search.Text=settings.Search??"";HideSearchBox=settings.HideSearchBox??false;if(settings.Media!=null)media.SetSelection(settings.Media);if(settings.States!=null)state.SetSelection(settings.States);if(sort.Items.Contains(settings.Sort))sort.SelectedItem=settings.Sort;if(groupBy.Items.Contains(settings.GroupBy))groupBy.SelectedItem=settings.GroupBy;sortReversed=settings.SortReversed;
   if(settings.HasBounds&&Finite(settings.Width)&&Finite(settings.Height)&&Finite(settings.Left)&&Finite(settings.Top)){
    double width=Math.Max(MinWidth,Math.Min(settings.Width,SystemParameters.VirtualScreenWidth)),height=Math.Max(MinHeight,Math.Min(settings.Height,SystemParameters.VirtualScreenHeight));Width=width;Height=height;
    var visible=new Rect(SystemParameters.VirtualScreenLeft,SystemParameters.VirtualScreenTop,SystemParameters.VirtualScreenWidth,SystemParameters.VirtualScreenHeight);var caption=new Rect(settings.Left,settings.Top,Math.Min(300,width),34);
@@ -386,7 +387,7 @@ CheckBox showMediaLabels;
   }
   lastMaximized=settings.Maximized;if(settings.Maximized)WindowState=WindowState.Maximized;
  }
- internal ViewSettings CurrentSettings(){Rect bounds=WindowState==WindowState.Normal?new Rect(Left,Top,Width,Height):RestoreBounds;return new ViewSettings{ListLabelStyle=listLabelStyle,ListLabelFields=listLabelFields,ListVerticalSpacing=listVerticalSpacing,ListLabelOpacity=listLabelOpacity,ListLabelSize=listLabelSize,ColoredListMedia=coloredListMedia,HideGroupSeparators=hideGroupSeparators,ColoredGroupSeparators=coloredGroupSeparators,CoverBorderWidth=coverBorderWidth,CoverHorizontalSpacing=coverHorizontalSpacing,HideSearchBox=hideSearchBox,InlineEditor=inlineEditorEnabled,ListInlineEditor=inlineEditorEnabled,CoverInlineEditor=inlineEditorEnabled,LaunchFromListCover=launchFromListCover,ListGroupOpacity=listGroupOpacity,CustomBackground=backgroundOptions.Copy(),CoverGroupFontScale=coverGroupFontScale,ListGroupFontScale=listGroupFontScale,GroupLabelStyle=groupLabelStyle,HideListSeparators=hideListSeparators,ColoredGroupNames=coloredGroupNames,TwoLineCoverTitles=twoLineCoverTitles,ListCoverScale=listCoverScale,TitleFontFamily=ThemeFonts.Titles,InterfaceFontFamily=ThemeFonts.Interface,Colors=ThemeColors.Snapshot(),ShareGroupRows=shareGroupRows,ListFontScale=listFontScale,CoverFontScale=coverFontScale,Columns=table==null?rememberedColumns:((GridView)table.View).Columns.Select(c=>new ColumnSetting{Header=Convert.ToString(c.Header),Width=Convert.ToString(c.Header)=="LAST OPENED"&&c.Width==0?lastOpenedWidth:c.Width}).ToList(),CloseAfterLaunch=closeAfterLaunch.IsChecked==true,ShowMediaLabels=showMediaLabels.IsChecked==true,ShowLastOpened=showLastOpened.IsChecked==true,CoverScale=coverScale,ListScale=listScale,RetroArchPath=retroArchPath,RetroLastCore=retroLastCore,ViewMode=currentView,Sort=Convert.ToString(sort.SelectedItem),SortReversed=sortReversed,GroupBy=Convert.ToString(groupBy.SelectedItem),Search=search.Text,Media=media.Selected.ToList(),States=state.Selected.ToList(),HasBounds=!bounds.IsEmpty&&Finite(bounds.X)&&Finite(bounds.Y)&&bounds.Width>0&&bounds.Height>0,Width=bounds.IsEmpty?Width:bounds.Width,Height=bounds.IsEmpty?Height:bounds.Height,Left=bounds.IsEmpty?0:bounds.X,Top=bounds.IsEmpty?0:bounds.Y,Maximized=WindowState==WindowState.Maximized||WindowState==WindowState.Minimized&&lastMaximized};}
+ internal ViewSettings CurrentSettings(){Rect bounds=WindowState==WindowState.Normal?new Rect(Left,Top,Width,Height):RestoreBounds;return new ViewSettings{LaunchFromCover=launchFromCover,CoverDetails=coverDetails,CoverMediaPosition=coverMediaPosition,CoverStatusPosition=coverStatusPosition,CoverVerticalSpacing=coverVerticalSpacing,CoverBackgroundOpacity=coverBackgroundOpacity,ListLabelStyle=listLabelStyle,ListLabelFields=listLabelFields,ListVerticalSpacing=listVerticalSpacing,ListLabelOpacity=listLabelOpacity,ListLabelSize=listLabelSize,ColoredListMedia=coloredListMedia,HideGroupSeparators=hideGroupSeparators,ColoredGroupSeparators=coloredGroupSeparators,CoverBorderWidth=coverBorderWidth,CoverHorizontalSpacing=coverHorizontalSpacing,HideSearchBox=hideSearchBox,InlineEditor=inlineEditorEnabled,ListInlineEditor=inlineEditorEnabled,CoverInlineEditor=inlineEditorEnabled,LaunchFromListCover=launchFromListCover,ListGroupOpacity=listGroupOpacity,CustomBackground=backgroundOptions.Copy(),CoverGroupFontScale=coverGroupFontScale,ListGroupFontScale=listGroupFontScale,GroupLabelStyle=groupLabelStyle,HideListSeparators=hideListSeparators,ColoredGroupNames=coloredGroupNames,TwoLineCoverTitles=twoLineCoverTitles,ListCoverScale=listCoverScale,TitleFontFamily=ThemeFonts.Titles,InterfaceFontFamily=ThemeFonts.Interface,Colors=ThemeColors.Snapshot(),ShareGroupRows=shareGroupRows,ListFontScale=listFontScale,CoverFontScale=coverFontScale,Columns=table==null?rememberedColumns:((GridView)table.View).Columns.Select(c=>new ColumnSetting{Header=Convert.ToString(c.Header),Width=Convert.ToString(c.Header)=="LAST OPENED"&&c.Width==0?lastOpenedWidth:c.Width}).ToList(),CloseAfterLaunch=closeAfterLaunch.IsChecked==true,ShowMediaLabels=showMediaLabels.IsChecked==true,ShowLastOpened=showLastOpened.IsChecked==true,CoverScale=coverScale,ListScale=listScale,RetroArchPath=retroArchPath,RetroLastCore=retroLastCore,ViewMode=currentView,Sort=Convert.ToString(sort.SelectedItem),SortReversed=sortReversed,GroupBy=Convert.ToString(groupBy.SelectedItem),Search=search.Text,Media=media.Selected.ToList(),States=state.Selected.ToList(),HasBounds=!bounds.IsEmpty&&Finite(bounds.X)&&Finite(bounds.Y)&&bounds.Width>0&&bounds.Height>0,Width=bounds.IsEmpty?Width:bounds.Width,Height=bounds.IsEmpty?Height:bounds.Height,Left=bounds.IsEmpty?0:bounds.X,Top=bounds.IsEmpty?0:bounds.Y,Maximized=WindowState==WindowState.Maximized||WindowState==WindowState.Minimized&&lastMaximized};}
  void ScheduleSettings(){if(!ready||preview||optionsTimer==null)return;optionsTimer.Stop();optionsTimer.Start();}
  void TrySaveSettings(bool showError){if(preview||!ready)return;try{OptionsStore.Save(CurrentSettings());}catch(Exception ex){if(showError)UI.Error(this,"Could not remember the window settings.\n\n"+ex.Message);else if(count!=null)count.ToolTip="Could not save settings: "+ex.Message;}}
  internal void SetSort(string value){sort.SelectedItem=value;}
@@ -538,10 +539,17 @@ CheckBox showMediaLabels;
  internal void SetMediaLabels(bool visible){showMediaLabels.IsChecked=visible;}
  internal void SetLastOpenedVisible(bool visible){showLastOpened.IsChecked=visible;}
  void UpdateLastOpened(){
-  bool visible=showLastOpened.IsChecked==true;foreach(var card in coverCards.Values)card.LastOpenedLabel.Visibility=visible?Visibility.Visible:Visibility.Collapsed;if(table!=null)foreach(var row in table.Items.OfType<EntryRow>())row.SetLastOpenedVisible(visible);
+  bool visible=showLastOpened.IsChecked==true;foreach(var card in coverCards.Values)card.SetLastOpenedVisible(visible);if(table!=null)foreach(var row in table.Items.OfType<EntryRow>())row.SetLastOpenedVisible(visible);
   if(table!=null){var column=((GridView)table.View).Columns.FirstOrDefault(c=>Convert.ToString(c.Header)=="LAST OPENED");if(column!=null&&appliedLastVisibility!=visible){if(lastOpenedHeaderStyle==null)lastOpenedHeaderStyle=column.HeaderContainerStyle;var style=new Style(typeof(GridViewColumnHeader),lastOpenedHeaderStyle);style.Setters.Add(new Setter(UIElement.VisibilityProperty,visible?Visibility.Visible:Visibility.Collapsed));column.HeaderContainerStyle=style;appliedLastVisibility=visible;}FitColumns();}
  }
- void UpdateMediaLabels(){foreach(var card in coverCards.Values)card.MediaBadge.Visibility=showMediaLabels.IsChecked==true?Visibility.Visible:Visibility.Collapsed;ScheduleSettings();}
+ void UpdateMediaLabels(){
+  bool visible=showMediaLabels.IsChecked==true;
+  foreach(var card in coverCards.Values){
+   card.MediaBadge.Visibility=visible?Visibility.Visible:Visibility.Collapsed;
+   if(card.StatusBadge!=null&&coverMediaPosition==coverStatusPosition)card.StatusBadge.Margin=new Thickness(0,visible?4:0,0,0);
+  }
+  ScheduleSettings();
+ }
  void ApplySize(){
   if(table!=null){
 
@@ -554,7 +562,7 @@ CheckBox showMediaLabels;
   if(cards==null)return;
   var panels=new List<WrapPanel>{cards};if(groupedCards!=null)panels.AddRange(groupedCards.Children.OfType<Border>().Select(b=>(WrapPanel)((StackPanel)b.Child).Children[2]));groupedCards.CoverScale=coverScale;groupedCards.CardWidth=CoverFraming.CardWidth+2*coverBorderWidth;groupedCards.CardSpacing=coverHorizontalSpacing;groupedCards.ShareRows=shareGroupRows;
   var transform=new ScaleTransform(coverScale,coverScale);transform.Freeze();
-  foreach(var panel in panels)foreach(Border card in panel.Children.OfType<Border>()){var current=card.LayoutTransform as ScaleTransform;if(current==null||current.ScaleX!=coverScale)card.LayoutTransform=transform;card.Width=CoverFraming.CardWidth+2*coverBorderWidth;card.Margin=new Thickness(0,0,coverHorizontalSpacing,24);card.BorderThickness=new Thickness(coverBorderWidth);}
+  foreach(var panel in panels)foreach(Border card in panel.Children.OfType<Border>()){var current=card.LayoutTransform as ScaleTransform;if(current==null||current.ScaleX!=coverScale)card.LayoutTransform=transform;card.Width=CoverFraming.CardWidth+2*coverBorderWidth;card.Margin=CoverCardMargin;card.BorderThickness=new Thickness(coverBorderWidth);}
  }
  internal void SetEntrySize(double value){entrySize.Value=value;}internal void SetCloseAfterLaunch(bool value){closeAfterLaunch.IsChecked=value;}
  static ScrollViewer FindScroll(DependencyObject root){if(root==null)return null;var scroll=root as ScrollViewer;if(scroll!=null)return scroll;for(int i=0;i<VisualTreeHelper.GetChildrenCount(root);i++){scroll=FindScroll(VisualTreeHelper.GetChild(root,i));if(scroll!=null)return scroll;}return null;}
@@ -626,9 +634,13 @@ CheckBox showMediaLabels;
   readonly Entry appearance;
   readonly double fontScale;
   readonly bool twoLines,bulk;
-  internal Border MediaBadge;
+  internal Border MediaBadge,StatusBadge;
   internal TextBlock LastOpenedLabel,ProgressNumber;
-  internal StackPanel ProgressLine;
+  internal StackPanel ProgressLine,InfoPanel;
+  internal void SetLastOpenedVisible(bool visible){
+   LastOpenedLabel.Visibility=visible?Visibility.Visible:Visibility.Collapsed;
+   InfoPanel.Visibility=InfoPanel.Children.OfType<UIElement>().Any(child=>child.Visibility==Visibility.Visible)?Visibility.Visible:Visibility.Collapsed;
+  }
   internal Button Increase;
   DateTime? displayedLastOpened;
   int displayedProgress=-1,displayedTotal=-1;
@@ -663,27 +675,95 @@ CheckBox showMediaLabels;
   }
  }
  CoverCard Card(Entry e) {
-  var outer=new CoverCard(e,coverFontScale,twoLineCoverTitles,bulkMode) { Focusable=true, Width=CoverFraming.CardWidth+2*coverBorderWidth, Margin=new Thickness(0,0,coverHorizontalSpacing,24), Background=UI.Brush("CardBackground"), BorderBrush=UI.Line, BorderThickness=new Thickness(coverBorderWidth), CornerRadius=new CornerRadius(4), ClipToBounds=true };
+  var outer=new CoverCard(e,coverFontScale,twoLineCoverTitles,bulkMode) { Focusable=true, Width=CoverFraming.CardWidth+2*coverBorderWidth, Margin=CoverCardMargin, Background=CoverBackground(), BorderBrush=UI.Line, BorderThickness=new Thickness(coverBorderWidth), CornerRadius=new CornerRadius(4), ClipToBounds=true };
   AutomationProperties.SetName(outer,e.Title);
   KeyboardNavigation.SetTabNavigation(outer,KeyboardNavigationMode.Local);
   outer.GotKeyboardFocus+=(sender,args)=>{if(outer.IsKeyboardFocused)outer.BringIntoView();};
   var stack=new StackPanel(); outer.Child=stack;if(bulkMode){var selection=new CheckBox{Content="Select",IsChecked=bulkSelection.Contains(e.Id)};selection.Checked+=(s,a)=>SelectBulk(e.Id,true);selection.Unchecked+=(s,a)=>SelectBulk(e.Id,false);stack.Children.Add(selection);}
   var cover=new Grid { Height=CoverFraming.CardHeight, Background=UI.Brush(e.Media=="Book"||e.Media=="Manga"?"#343844":"#293A49"), ClipToBounds=true };
-  bool placeholderAdded=false;Action showPlaceholder=()=>{if(placeholderAdded)return;placeholderAdded=true;var placeholder=new StackPanel { VerticalAlignment=VerticalAlignment.Center, Margin=new Thickness(22) }; var glyph=UI.Icon(Symbol(e.Media),35,false,UI.BlueInk); glyph.HorizontalAlignment=HorizontalAlignment.Center; placeholder.Children.Add(glyph); var name=UI.Serif(e.Title,24); name.TextAlignment=TextAlignment.Center; name.Margin=new Thickness(0,18,0,0); placeholder.Children.Add(name); var rule=new Border { Height=1, Width=35, Background=UI.BlueInk, Margin=new Thickness(0,22,0,0) }; placeholder.Children.Add(rule); cover.Children.Insert(0,placeholder);  };
+  bool titleVisible=CoverDetailVisible(CoverDetailFields.Title);
+  bool placeholderAdded=false;
+  Action showPlaceholder=()=>{
+   if(placeholderAdded)return;
+   placeholderAdded=true;
+   var placeholder=new StackPanel{VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(22)};
+   var glyph=UI.Icon(Symbol(e.Media),35,false,UI.BlueInk);
+   glyph.HorizontalAlignment=HorizontalAlignment.Center;placeholder.Children.Add(glyph);
+   if(titleVisible){
+    var name=UI.Serif(e.Title,24);
+    name.TextAlignment=TextAlignment.Center;name.Margin=new Thickness(0,18,0,0);
+    name.MaxHeight=84;name.TextTrimming=TextTrimming.CharacterEllipsis;
+    placeholder.Children.Add(name);
+    placeholder.Children.Add(new Border{Height=1,Width=35,Background=UI.BlueInk,Margin=new Thickness(0,22,0,0)});
+   }
+   cover.Children.Insert(0,placeholder);
+  };
   if(string.IsNullOrWhiteSpace(e.Cover))showPlaceholder();
   else if(preview){BitmapSource bitmap=null;try{bitmap=CoverFraming.Image(e,CoverFraming.CardWidth,CoverFraming.CardHeight);}catch{}if(bitmap==null)showPlaceholder();else cover.Children.Add(new Image{Source=bitmap,Stretch=Stretch.UniformToFill});}
   else cover.Children.Add(new DeferredCoverImage(e,CoverFraming.CardWidth,CoverFraming.CardHeight,showPlaceholder){Stretch=Stretch.UniformToFill});
-  var badge=new Border { Background=UI.MediaColor(e.Media), CornerRadius=new CornerRadius(4), Padding=new Thickness(10,5,10,5), HorizontalAlignment=HorizontalAlignment.Left, VerticalAlignment=VerticalAlignment.Top, Margin=new Thickness(10) }; var mediaLabel=UI.Label(e.Media,12,ThemeColors.LabelText(e.Media,true));mediaLabel.FontWeight=FontWeights.SemiBold;badge.Child=mediaLabel;badge.Visibility=showMediaLabels.IsChecked==true?Visibility.Visible:Visibility.Collapsed;outer.MediaBadge=badge; cover.Children.Add(badge);
-  var overlay=new Border { Background=UI.Brush("#C011141D"), Opacity=0 }; var buttons=new StackPanel { VerticalAlignment=VerticalAlignment.Center, HorizontalAlignment=HorizontalAlignment.Center };
-  var play=UI.Button("Open",()=>Launch(e),true);var playContent=new StackPanel{Orientation=Orientation.Horizontal};var playIcon=UI.Icon("M 0,0 L 8,5 0,10 Z",10,true,UI.AccentButtonText);playIcon.Margin=new Thickness(0,0,7,0);playContent.Children.Add(playIcon);playContent.Children.Add(UI.Label("Open",14,UI.AccentButtonText));play.Content=playContent;AutomationProperties.SetName(play,"Open "+e.Title); play.Width=140; play.Margin=new Thickness(0,0,0,10); play.ToolTip=string.IsNullOrWhiteSpace(e.Target)?"Set a launch target in Edit":e.Target;
-  var edit=UI.Button("Edit",()=>Edit(e)); AutomationProperties.SetName(edit,"Edit "+e.Title); edit.Width=140; edit.Margin=new Thickness(0); buttons.Children.Add(play); buttons.Children.Add(edit); overlay.Child=buttons; cover.Children.Add(overlay);
-  outer.MouseEnter+=(s,a)=>overlay.Opacity=1; outer.MouseLeave+=(s,a)=> { if(!outer.IsKeyboardFocusWithin) overlay.Opacity=0; }; outer.IsKeyboardFocusWithinChanged+=(s,a)=>overlay.Opacity=outer.IsKeyboardFocusWithin||outer.IsMouseOver?1:0;
-  stack.Children.Add(cover); var info=new StackPanel { Margin=new Thickness(14,13,14,twoLineCoverTitles?21:15) }; var title=UI.Serif(e.Title,17);title.Foreground=UI.Brush("EntryTitle");if(twoLineCoverTitles){title.TextWrapping=TextWrapping.Wrap;title.LineStackingStrategy=LineStackingStrategy.BlockLineHeight;title.LineHeight=22*coverFontScale;title.MaxHeight=44*coverFontScale;}else title.TextWrapping=TextWrapping.NoWrap;title.VerticalAlignment=VerticalAlignment.Center;title.TextTrimming=TextTrimming.CharacterEllipsis;title.ToolTip=e.Title;var titleLine=new Grid{Tag="CoverTitleArea"};titleLine.ColumnDefinitions.Add(new ColumnDefinition());titleLine.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});if(twoLineCoverTitles)titleLine.Height=44*coverFontScale;if(!string.IsNullOrWhiteSpace(e.Notes)){var noteIcon=UI.NotesIndicator(e.Notes);noteIcon.Margin=new Thickness(4,0,0,0);noteIcon.VerticalAlignment=VerticalAlignment.Top;noteIcon.HorizontalAlignment=HorizontalAlignment.Right;Grid.SetColumn(noteIcon,1);titleLine.Children.Add(noteIcon);}titleLine.Children.Add(title);info.Children.Add(titleLine);
-  var status=UI.Label(e.Status,12,UI.StatusColor(e.Status)); status.Margin=new Thickness(0,9,0,7); info.Children.Add(status);
+  var badge=new Border { Background=UI.MediaColor(e.Media), CornerRadius=new CornerRadius(4), Padding=new Thickness(10,5,10,5) };
+  var mediaLabel=UI.Label(e.Media,12,ThemeColors.LabelText(e.Media,true));mediaLabel.FontWeight=FontWeights.SemiBold;badge.Child=mediaLabel;
+  badge.Visibility=showMediaLabels.IsChecked==true?Visibility.Visible:Visibility.Collapsed;outer.MediaBadge=badge;
+  PlaceCoverLabel(cover,badge,coverMediaPosition);
+  if(CoverDetailVisible(CoverDetailFields.Status)&&coverStatusPosition!=CoverLabelPosition.BelowTitle){
+   var statusBadge=new Border{Tag="CoverStatusBadge",Background=ThemeColors.StatusBackground(e.Status)??UI.StatusColor(e.Status),
+    CornerRadius=new CornerRadius(4),Padding=new Thickness(10,5,10,5),
+    Margin=new Thickness(0,coverMediaPosition==coverStatusPosition&&showMediaLabels.IsChecked==true?4:0,0,0),
+    Child=UI.Label(e.Status,12,ThemeColors.LabelText(e.Status,false)??UI.Text)};
+   outer.StatusBadge=statusBadge;
+   PlaceCoverLabel(cover,statusBadge,coverStatusPosition);
+  }
+  bool direct=launchFromCover&&!bulkMode;
+  if(direct){
+   var openCover=CoverLink("Open "+e.Title,()=>Launch(e));openCover.Tag="CoverOpenLink";
+   cover.Children.Add(openCover);
+   if(!titleVisible){
+    var editCover=UI.Button("Edit",()=>Edit(e));editCover.Tag="CoverEditFallback";
+    AutomationProperties.SetName(editCover,"Edit "+e.Title);
+    editCover.HorizontalAlignment=HorizontalAlignment.Center;editCover.VerticalAlignment=VerticalAlignment.Center;
+    cover.Children.Add(editCover);
+   }
+  }else{
+   var overlay=new Border { Background=UI.Brush("#C011141D"), Opacity=0 }; var buttons=new StackPanel { VerticalAlignment=VerticalAlignment.Center, HorizontalAlignment=HorizontalAlignment.Center };
+   var play=UI.Button("Open",()=>Launch(e),true);var playContent=new StackPanel{Orientation=Orientation.Horizontal};var playIcon=UI.Icon("M 0,0 L 8,5 0,10 Z",10,true,UI.AccentButtonText);playIcon.Margin=new Thickness(0,0,7,0);playContent.Children.Add(playIcon);playContent.Children.Add(UI.Label("Open",14,UI.AccentButtonText));play.Content=playContent;AutomationProperties.SetName(play,"Open "+e.Title); play.Width=140; play.Margin=new Thickness(0,0,0,10); play.ToolTip=string.IsNullOrWhiteSpace(e.Target)?"Set a launch target in Edit":e.Target;
+   var edit=UI.Button("Edit",()=>Edit(e)); AutomationProperties.SetName(edit,"Edit "+e.Title); edit.Width=140; edit.Margin=new Thickness(0); buttons.Children.Add(play); buttons.Children.Add(edit); overlay.Child=buttons; cover.Children.Add(overlay);
+   outer.MouseEnter+=(s,a)=>overlay.Opacity=1; outer.MouseLeave+=(s,a)=> { if(!outer.IsKeyboardFocusWithin) overlay.Opacity=0; }; outer.IsKeyboardFocusWithinChanged+=(s,a)=>overlay.Opacity=outer.IsKeyboardFocusWithin||outer.IsMouseOver?1:0;
+  }
+  stack.Children.Add(cover);
+  var info=new StackPanel{Margin=new Thickness(14,13,14,titleVisible&&twoLineCoverTitles?21:15)};
+  outer.InfoPanel=info;
+  bool showNotes=CoverDetailVisible(CoverDetailFields.Notes)&&!string.IsNullOrWhiteSpace(e.Notes);
+  if(titleVisible||showNotes){
+   var titleLine=new Grid{Tag="CoverTitleArea"};
+   titleLine.ColumnDefinitions.Add(new ColumnDefinition());
+   titleLine.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});
+   if(titleVisible&&twoLineCoverTitles)titleLine.Height=44*coverFontScale;
+   if(showNotes){
+    var noteIcon=UI.NotesIndicator(e.Notes);noteIcon.Margin=new Thickness(4,0,0,0);
+    noteIcon.VerticalAlignment=VerticalAlignment.Top;noteIcon.HorizontalAlignment=HorizontalAlignment.Right;
+    Grid.SetColumn(noteIcon,1);titleLine.Children.Add(noteIcon);
+   }
+   if(titleVisible){
+    var title=UI.Serif(e.Title,17);title.Foreground=UI.Brush("EntryTitle");
+    if(twoLineCoverTitles){
+     title.TextWrapping=TextWrapping.Wrap;title.LineStackingStrategy=LineStackingStrategy.BlockLineHeight;
+     title.LineHeight=22*coverFontScale;title.MaxHeight=44*coverFontScale;
+    }else title.TextWrapping=TextWrapping.NoWrap;
+    title.VerticalAlignment=VerticalAlignment.Center;title.TextTrimming=TextTrimming.CharacterEllipsis;title.ToolTip=e.Title;
+    if(direct){
+     var editTitle=CoverLink("Edit "+e.Title,()=>Edit(e));editTitle.Tag="CoverTitleLink";editTitle.Content=title;
+     titleLine.Children.Add(editTitle);
+    }else titleLine.Children.Add(title);
+   }
+   info.Children.Add(titleLine);
+  }
+  if(CoverDetailVisible(CoverDetailFields.Status)&&coverStatusPosition==CoverLabelPosition.BelowTitle){
+   var status=UI.Label(e.Status,12,UI.StatusColor(e.Status));status.Margin=new Thickness(0,9,0,7);info.Children.Add(status);
+  }
 
   var details=new DockPanel{MinHeight=28,LastChildFill=true};
-  if(e.Score.HasValue){var score=UI.ScoreDisplay(e.Score.Value,11);score.HorizontalAlignment=HorizontalAlignment.Right;score.VerticalAlignment=VerticalAlignment.Center;score.Margin=new Thickness(8,0,0,0);DockPanel.SetDock(score,Dock.Right);details.Children.Add(score);}
-  if(Logic.HasQuickProgress(e.Media)){
+  if(CoverDetailVisible(CoverDetailFields.Score)&&e.Score.HasValue){var score=UI.ScoreDisplay(e.Score.Value,11);score.HorizontalAlignment=HorizontalAlignment.Right;score.VerticalAlignment=VerticalAlignment.Center;score.Margin=new Thickness(8,0,0,0);DockPanel.SetDock(score,Dock.Right);details.Children.Add(score);}
+  if(CoverDetailVisible(CoverDetailFields.Progress)&&Logic.HasQuickProgress(e.Media)){
    var line=new StackPanel{Orientation=Orientation.Horizontal,MinHeight=28};
    var number=UI.Label("",12,UI.Text);number.MinWidth=20;number.MaxWidth=74;number.VerticalAlignment=VerticalAlignment.Center;number.TextWrapping=TextWrapping.NoWrap;number.TextTrimming=TextTrimming.CharacterEllipsis;line.Children.Add(number);
    var plus=UI.Button("+",()=>AdjustProgress(e,1));plus.Background=Brushes.Transparent;plus.Width=25;plus.Height=27;plus.Padding=new Thickness(0);plus.Margin=new Thickness(3,0,7,0);plus.ToolTip="Increase by one";
@@ -691,9 +771,12 @@ CheckBox showMediaLabels;
    if(Logic.ShowQuickProgress(e))line.Children.Add(plus);
    details.Children.Add(line);
    outer.ProgressLine=line;outer.ProgressNumber=number;outer.Increase=plus;
-  }else details.Children.Add(new Border());
-  info.Children.Add(details);
-  var last=UI.Label("",10,UI.Muted);last.Margin=new Thickness(0,9,0,0);last.Visibility=showLastOpened.IsChecked==true?Visibility.Visible:Visibility.Collapsed;outer.LastOpenedLabel=last;info.Children.Add(last);stack.Children.Add(info);
+  }
+  if(details.Children.Count==0&&CoverDetailVisible(CoverDetailFields.Progress|CoverDetailFields.Score))details.Children.Add(new Border());
+  if(details.Children.Count>0)info.Children.Add(details);
+  var last=UI.Label("",10,UI.Muted);last.Margin=new Thickness(0,9,0,0);
+  outer.LastOpenedLabel=last;info.Children.Add(last);stack.Children.Add(info);
+  outer.SetLastOpenedVisible(showLastOpened.IsChecked==true);
   outer.UpdateDetails(e);
   ScaleCardText(outer,coverFontScale);return outer;
  }
